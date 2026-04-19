@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FF6B35">
+<title>Learn Daily · रोज सीखें</title>
+<style>
+  /* ─── Reset & Base ─────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange:   #FF6B35;
+    --yellow:   #FFD23F;
+    --green:    #2EC4B6;
+    --blue:     #3A86FF;
+    --purple:   #8338EC;
+    --red:      #E63946;
+    --bg:       #FFFBF0;
+    --card:     #FFFFFF;
+    --text:     #1A1A2E;
+    --sub:      #555577;
+    --radius:   20px;
+    --shadow:   0 6px 24px rgba(0,0,0,.12);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ─── Screen System ─────────────────────────────── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    padding: 16px 14px 24px;
+    animation: fadeIn .25s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+  /* ─── Back Button ────────────────────────────────── */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sub);
+    cursor: pointer;
+    padding: 6px 0 14px;
+    touch-action: manipulation;
+  }
+  .back-btn svg { flex-shrink: 0; }
+
+  /* ─── HOME SCREEN ────────────────────────────────── */
+  #home {
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, #FFD23F55 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 80%, #2EC4B633 0%, transparent 55%),
+      var(--bg);
+  }
+
+  .home-hero {
+    text-align: center;
+    margin-bottom: 36px;
+    margin-top: 12px;
+  }
+
+  .home-logo {
+    font-size: 5rem;
+    line-height: 1;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.1));
+  }
+
+  .home-title {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--orange);
+    margin-top: 10px;
+    line-height: 1.1;
+  }
+
+  .home-sub {
+    font-size: .9rem;
+    color: var(--sub);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .class-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .class-btn {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 22px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1.3rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    touch-action: manipulation;
+    transition: transform .12s, box-shadow .12s;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .class-btn:active { transform: scale(.97); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+
+  .class-btn.c1 { background: linear-gradient(135deg, #FF6B35, #FF9F1C); color: #fff; }
+  .class-btn.c2 { background: linear-gradient(135deg, #3A86FF, #48CAE4); color: #fff; }
+  .class-btn.c3 { background: linear-gradient(135deg, #8338EC, #C77DFF); color: #fff; }
+
+  .class-btn-icon { font-size: 2.2rem; flex-shrink: 0; }
+  .class-btn-label { display: flex; flex-direction: column; }
+  .class-btn-en { font-size: 1.25rem; line-height: 1; }
+  .class-btn-hi { font-size: .85rem; font-weight: 600; opacity: .88; margin-top: 3px; }
+
+  .class-btn::after {
+    content: '▶';
+    position: absolute;
+    right: 20px;
+    font-size: 1rem;
+    opacity: .6;
+  }
+
+  /* ─── CLASS SCREEN ───────────────────────────────── */
+  .class-header {
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .class-header span { display: block; font-size: .85rem; font-weight: 500; color: var(--sub); margin-top: 2px; }
+
+  .subject-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .subject-btn {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 20px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    touch-action: manipulation;
+    transition: transform .12s, box-shadow .12s;
+    text-align: left;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .subject-btn:active { transform: scale(.97); }
+
+  .subject-btn.math { background: linear-gradient(135deg, #2EC4B6, #06A77D); }
+  .subject-btn.lang { background: linear-gradient(135deg, #FF6B35, #FF9F1C); }
+  .subject-btn.evs  { background: linear-gradient(135deg, #27AE60, #8BC34A); }
+
+  .subject-btn-icon { font-size: 2.4rem; }
+  .subject-btn-label { display: flex; flex-direction: column; }
+  .subject-btn-en { font-size: 1.2rem; line-height: 1; }
+  .subject-btn-hi { font-size: .8rem; font-weight: 600; opacity: .85; margin-top: 3px; }
+  .subject-btn::after { content: '▶'; position: absolute; right: 20px; font-size: 1rem; opacity: .6; }
+
+  /* ─── VIDEO LIST SCREEN ──────────────────────────── */
+  .subject-header {
+    font-size: 1.4rem;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .video-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .video-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .12s;
+    touch-action: manipulation;
+    border: none;
+    width: 100%;
+    text-align: left;
+  }
+  .video-card:active { transform: scale(.98); }
+
+  .video-thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Colored placeholder thumbnail per subject */
+  .video-thumb.math-thumb  { background: linear-gradient(135deg, #2EC4B6 0%, #06A77D 100%); }
+  .video-thumb.lang-thumb  { background: linear-gradient(135deg, #FF6B35 0%, #FF9F1C 100%); }
+  .video-thumb.evs-thumb   { background: linear-gradient(135deg, #27AE60 0%, #8BC34A 100%); }
+
+  .play-circle {
+    width: 56px;
+    height: 56px;
+    background: rgba(255,255,255,.92);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  }
+  .play-circle svg { margin-left: 5px; }
+
+  .video-thumb-emoji {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-size: 1.8rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.3));
+  }
+
+  .video-info {
+    padding: 12px 16px 14px;
+  }
+  .video-title {
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .video-num {
+    font-size: .78rem;
+    color: var(--sub);
+    margin-top: 3px;
+    font-weight: 500;
+  }
+
+  /* ─── VIDEO PLAYER SCREEN ────────────────────────── */
+  #player-screen {
+    padding: 0;
+    background: #000;
+    justify-content: flex-start;
+  }
+
+  .player-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #111;
+    z-index: 10;
+  }
+  .player-top .back-btn { color: #fff; padding: 0; }
+
+  #player-title {
+    font-size: .92rem;
+    font-weight: 700;
+    color: #fff;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .iframe-wrap {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    position: relative;
+  }
+  .iframe-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .player-next {
+    padding: 18px 14px;
+    color: #aaa;
+    font-size: .9rem;
+    font-weight: 600;
+  }
+  .next-card {
+    margin-top: 10px;
+    background: #1a1a1a;
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    touch-action: manipulation;
+  }
+  .next-thumb {
+    width: 80px;
+    height: 52px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.5rem;
+  }
+  .next-info .video-title { color: #fff; font-size: .85rem; }
+  .next-info .video-num   { color: #777; }
+
+  /* ─── Utilities ──────────────────────────────────── */
+  .spacer { flex: 1; }
+  .screen-footer {
+    text-align: center;
+    font-size: .7rem;
+    color: #bbb;
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     HOME SCREEN
+════════════════════════════════════════════════ -->
+<div id="home" class="screen active">
+  <div class="home-hero">
+    <div class="home-logo">📚</div>
+    <div class="home-title">Learn Daily</div>
+    <div class="home-sub">रोज सीखें &nbsp;·&nbsp; दररोज शिका</div>
+  </div>
+
+  <div class="class-grid">
+    <button class="class-btn c1" onclick="goClass(1)">
+      <span class="class-btn-icon">🌱</span>
+      <span class="class-btn-label">
+        <span class="class-btn-en">Class 1</span>
+        <span class="class-btn-hi">इयत्ता १</span>
+      </span>
+    </button>
+    <button class="class-btn c2" onclick="goClass(2)">
+      <span class="class-btn-icon">🌿</span>
+      <span class="class-btn-label">
+        <span class="class-btn-en">Class 2</span>
+        <span class="class-btn-hi">इयत्ता २</span>
+      </span>
+    </button>
+    <button class="class-btn c3" onclick="goClass(3)">
+      <span class="class-btn-icon">🌳</span>
+      <span class="class-btn-label">
+        <span class="class-btn-en">Class 3</span>
+        <span class="class-btn-hi">इयत्ता ३</span>
+      </span>
+    </button>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="screen-footer">कोई विज्ञापन नहीं · No Ads · बिनामूल्य</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     CLASS SCREEN
+════════════════════════════════════════════════ -->
+<div id="class-screen" class="screen">
+  <button class="back-btn" onclick="goHome()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Home
+  </button>
+
+  <div class="class-header" id="class-header">
+    Class 1 <span>इयत्ता १</span>
+  </div>
+
+  <div class="subject-grid">
+    <button class="subject-btn math" onclick="goSubject('math')">
+      <span class="subject-btn-icon">🔢</span>
+      <span class="subject-btn-label">
+        <span class="subject-btn-en">Math</span>
+        <span class="subject-btn-hi">गणित</span>
+      </span>
+    </button>
+    <button class="subject-btn lang" onclick="goSubject('lang')">
+      <span class="subject-btn-icon">📖</span>
+      <span class="subject-btn-label">
+        <span class="subject-btn-en">Language</span>
+        <span class="subject-btn-hi">भाषा</span>
+      </span>
+    </button>
+    <button class="subject-btn evs" onclick="goSubject('evs')">
+      <span class="subject-btn-icon">🌍</span>
+      <span class="subject-btn-label">
+        <span class="subject-btn-en">EVS</span>
+        <span class="subject-btn-hi">पर्यावरण</span>
+      </span>
+    </button>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="screen-footer">Class <span id="footer-class">1</span> · Learn Daily</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     VIDEO LIST SCREEN
+════════════════════════════════════════════════ -->
+<div id="list-screen" class="screen">
+  <button class="back-btn" onclick="goBack()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    <span id="back-label">Class 1</span>
+  </button>
+
+  <div class="subject-header" id="subject-header">🔢 Math · गणित</div>
+
+  <div class="video-list" id="video-list">
+    <!-- filled by JS -->
+  </div>
+
+  <div class="spacer"></div>
+  <div class="screen-footer">Learn Daily · <span id="list-footer"></span></div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     PLAYER SCREEN
+════════════════════════════════════════════════ -->
+<div id="player-screen" class="screen">
+  <div class="player-top">
+    <button class="back-btn" onclick="closePlayer()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div id="player-title">Video Title</div>
+  </div>
+
+  <div class="iframe-wrap">
+    <iframe id="yt-iframe"
+      src=""
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+      allowfullscreen
+      loading="lazy">
+    </iframe>
+  </div>
+
+  <div class="player-next" id="player-next-section">
+    <div style="color:#888;font-size:.8rem;margin-bottom:4px;">NEXT VIDEO</div>
+    <div class="next-card" id="next-card" onclick="playNext()">
+      <div class="next-thumb" id="next-thumb"></div>
+      <div class="next-info">
+        <div class="video-title" id="next-title"></div>
+        <div class="video-num" id="next-num"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     DATA & LOGIC
+════════════════════════════════════════════════ -->
+<script>
+/* ── Content Database ───────────────────────────────────
+   Replace the youtubeId values with your real video IDs.
+   Format: https://www.youtube.com/watch?v=VIDEO_ID_HERE
+────────────────────────────────────────────────────────── */
+const DATA = {
+  1: {
+    math: {
+      label: "🔢 Math · गणित", thumbClass: "math-thumb", emoji: "🔢",
+      videos: [
+        { title: "Counting 1 to 10 · १ ते १० मोजणे",    youtubeId: "REPLACE_ME_1" },
+        { title: "Shapes · आकार",                        youtubeId: "REPLACE_ME_2" },
+        { title: "Addition Basics · बेरीज",              youtubeId: "REPLACE_ME_3" },
+        { title: "More & Less · जास्त आणि कमी",         youtubeId: "REPLACE_ME_4" },
+      ]
+    },
+    lang: {
+      label: "📖 Language · भाषा", thumbClass: "lang-thumb", emoji: "📖",
+      videos: [
+        { title: "Alphabets A–Z · अक्षरे",              youtubeId: "REPLACE_ME_5" },
+        { title: "स्वर / Vowels",                        youtubeId: "REPLACE_ME_6" },
+        { title: "Simple Words · सोपे शब्द",            youtubeId: "REPLACE_ME_7" },
+        { title: "My Body · माझे शरीर",                 youtubeId: "REPLACE_ME_8" },
+      ]
+    },
+    evs: {
+      label: "🌍 EVS · पर्यावरण", thumbClass: "evs-thumb", emoji: "🌍",
+      videos: [
+        { title: "My Family · माझे कुटुंब",             youtubeId: "REPLACE_ME_9"  },
+        { title: "Animals · प्राणी",                    youtubeId: "REPLACE_ME_10" },
+        { title: "Plants · झाडे",                       youtubeId: "REPLACE_ME_11" },
+        { title: "Water · पाणी",                        youtubeId: "REPLACE_ME_12" },
+      ]
+    }
+  },
+  2: {
+    math: {
+      label: "🔢 Math · गणित", thumbClass: "math-thumb", emoji: "🔢",
+      videos: [
+        { title: "Numbers 1–100",                        youtubeId: "REPLACE_ME_13" },
+        { title: "Subtraction · वजाबाकी",               youtubeId: "REPLACE_ME_14" },
+        { title: "Multiplication Intro · गुणाकार",      youtubeId: "REPLACE_ME_15" },
+        { title: "Time · वेळ",                          youtubeId: "REPLACE_ME_16" },
+      ]
+    },
+    lang: {
+      label: "📖 Language · भाषा", thumbClass: "lang-thumb", emoji: "📖",
+      videos: [
+        { title: "Reading Short Stories",               youtubeId: "REPLACE_ME_17" },
+        { title: "Sentence Making · वाक्य",             youtubeId: "REPLACE_ME_18" },
+        { title: "Rhymes · कविता",                     youtubeId: "REPLACE_ME_19" },
+        { title: "Opposite Words · विरुद्धार्थी",      youtubeId: "REPLACE_ME_20" },
+      ]
+    },
+    evs: {
+      label: "🌍 EVS · पर्यावरण", thumbClass: "evs-thumb", emoji: "🌍",
+      videos: [
+        { title: "Our Village · आपले गाव",             youtubeId: "REPLACE_ME_21" },
+        { title: "Food We Eat · आपले अन्न",            youtubeId: "REPLACE_ME_22" },
+        { title: "Seasons · ऋतू",                      youtubeId: "REPLACE_ME_23" },
+        { title: "Clean & Healthy · स्वच्छता",         youtubeId: "REPLACE_ME_24" },
+      ]
+    }
+  },
+  3: {
+    math: {
+      label: "🔢 Math · गणित", thumbClass: "math-thumb", emoji: "🔢",
+      videos: [
+        { title: "Division Intro · भागाकार",           youtubeId: "REPLACE_ME_25" },
+        { title: "Fractions · अपूर्णांक",              youtubeId: "REPLACE_ME_26" },
+        { title: "Measurement · मोजमाप",              youtubeId: "REPLACE_ME_27" },
+        { title: "Word Problems · शब्दसमस्या",         youtubeId: "REPLACE_ME_28" },
+      ]
+    },
+    lang: {
+      label: "📖 Language · भाषा", thumbClass: "lang-thumb", emoji: "📖",
+      videos: [
+        { title: "Reading Paragraphs · परिच्छेद",      youtubeId: "REPLACE_ME_29" },
+        { title: "Grammar Basics · व्याकरण",           youtubeId: "REPLACE_ME_30" },
+        { title: "Story Writing · कथालेखन",           youtubeId: "REPLACE_ME_31" },
+        { title: "Poem Recitation · कविता",            youtubeId: "REPLACE_ME_32" },
+      ]
+    },
+    evs: {
+      label: "🌍 EVS · पर्यावरण", thumbClass: "evs-thumb", emoji: "🌍",
+      videos: [
+        { title: "Maps & Directions · नकाशा",          youtubeId: "REPLACE_ME_33" },
+        { title: "Transport · वाहतूक",                youtubeId: "REPLACE_ME_34" },
+        { title: "Air & Pollution · हवा",              youtubeId: "REPLACE_ME_35" },
+        { title: "Our Country · आपला देश",            youtubeId: "REPLACE_ME_36" },
+      ]
+    }
+  }
+};
+
+/* ── State ──────────────────────────────────────────── */
+let currentClass   = 1;
+let currentSubject = "math";
+let currentVideoIdx = 0;
+
+/* ── Navigation helpers ─────────────────────────────── */
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function goHome() { show("home"); }
+
+function goClass(n) {
+  currentClass = n;
+  const labels = { 1: "Class 1 · इयत्ता १", 2: "Class 2 · इयत्ता २", 3: "Class 3 · इयत्ता ३" };
+  document.getElementById("class-header").innerHTML =
+    `Class ${n} <span>इयत्ता ${["","१","२","३"][n]}</span>`;
+  document.getElementById("footer-class").textContent = n;
+  show("class-screen");
+}
+
+function goBack() { goClass(currentClass); }
+
+function goSubject(sub) {
+  currentSubject = sub;
+  const d = DATA[currentClass][sub];
+
+  document.getElementById("subject-header").textContent = d.label;
+  document.getElementById("back-label").textContent = `Class ${currentClass}`;
+  document.getElementById("list-footer").textContent = d.label.split("·")[1]?.trim() || sub;
+
+  const list = document.getElementById("video-list");
+  list.innerHTML = "";
+
+  d.videos.forEach((v, i) => {
+    const card = document.createElement("button");
+    card.className = "video-card";
+    card.onclick = () => playVideo(i);
+    card.innerHTML = `
+      <div class="video-thumb ${d.thumbClass}">
+        <div class="play-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#333"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+        <div class="video-thumb-emoji">${d.emoji}</div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">${v.title}</div>
+        <div class="video-num">Video ${i + 1} of ${d.videos.length}</div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+
+  show("list-screen");
+}
+
+/* ── Video Player ───────────────────────────────────── */
+function playVideo(idx) {
+  currentVideoIdx = idx;
+  const d = DATA[currentClass][currentSubject];
+  const v = d.videos[idx];
+
+  document.getElementById("player-title").textContent = v.title;
+
+  const iframe = document.getElementById("yt-iframe");
+  /* 
+    ?rel=0         → no related videos 
+    &modestbranding=1 → minimal YouTube branding
+    &autoplay=1    → autoplay
+    &playsinline=0 → fullscreen on mobile  
+  */
+  iframe.src = `https://www.youtube-nocookie.com/embed/${v.youtubeId}?rel=0&modestbranding=1&autoplay=1&playsinline=0`;
+
+  // Next video
+  const nextSection = document.getElementById("player-next-section");
+  if (idx + 1 < d.videos.length) {
+    const nv = d.videos[idx + 1];
+    document.getElementById("next-title").textContent = nv.title;
+    document.getElementById("next-num").textContent   = `Video ${idx + 2} of ${d.videos.length}`;
+    const nt = document.getElementById("next-thumb");
+    nt.className = `next-thumb ${d.thumbClass}`;
+    nt.textContent = d.emoji;
+    nextSection.style.display = "block";
+  } else {
+    nextSection.style.display = "none";
+  }
+
+  show("player-screen");
+
+  // Request fullscreen on mobile after a tick
+  setTimeout(() => {
+    if (window.innerWidth < 768) {
+      try { iframe.requestFullscreen && iframe.requestFullscreen(); } catch(e) {}
+      try { iframe.webkitRequestFullscreen && iframe.webkitRequestFullscreen(); } catch(e) {}
+    }
+  }, 600);
+}
+
+function playNext() {
+  const d = DATA[currentClass][currentSubject];
+  if (currentVideoIdx + 1 < d.videos.length) playVideo(currentVideoIdx + 1);
+}
+
+function closePlayer() {
+  document.getElementById("yt-iframe").src = ""; // stop video
+  show("list-screen");
+}
+</script>
+</body>
+</html>
